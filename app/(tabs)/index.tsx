@@ -1,98 +1,107 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View, ImageBackground } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { AangControls, AangControlAction } from '@/components/ui/Aang-Controls';
+import { AangDisplay } from '@/components/ui/Aang-Display';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [count, setCount] = useState(100);
+  const [reaction, setReaction] = useState('what to do now?');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const handleAction = (action: AangControlAction) => {
+    switch (action) {
+      case 'train':
+        setCount((prev) => prev + 1);
+        setReaction('Aang trains and refines his bending.');
+        break;
+      case 'focus':
+        setCount((prev) => Math.max(0, prev - 1));
+        setReaction('Aang finds focus and centers his energy.');
+        break;
+      case 'runAway':
+        setCount(100);
+        setReaction('Aang retreats for a reset before the next challenge.');
+        break;
+      default:
+        break;
+    }
+  };
+
+  return (
+    <ImageBackground 
+      source={require('@/assets/images/background.jpg')} 
+      style={styles.screen}
+      resizeMode="cover"
+    >
+      <View style={styles.card}>
+        
+
+        <Text style={styles.title}>Help Aang Master All Elements</Text>
+
+        <View style={styles.stateLocker}>
+          <Text style={styles.stateLockerLabel}>🔒 STATE LOCKER</Text>
+          <Text style={styles.stateLockerCount}>count: {count}</Text>
+        </View>
+
+        <AangDisplay count={count} reaction={reaction} />
+
+        <AangControls onAction={handleAction} />
+      </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  screen: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'center',
+  },
+  card: {
+    backgroundColor: 'rgba(255, 255, 255, 0.36)', // more translucent
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#f5a623',
+    padding: 20,
+  },
+  badge: {
+    alignSelf: 'center',
+    backgroundColor: '#f5a623',
+    borderRadius: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+    transform: [{ translateY: -30 }],
+  },
+  badgeText: {
+    color: '#ffffff',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1a1a3a',
+    marginBottom: 16,
+  },
+  stateLocker: {
+    backgroundColor: 'rgba(225, 245, 238, 0)',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: 'center',
-    gap: 8,
+    marginBottom: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  stateLockerLabel: {
+    color: '#0f6e56',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 4,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  stateLockerCount: {
+    color: '#085041',
+    fontSize: 22,
+    fontWeight: '700',
   },
 });
